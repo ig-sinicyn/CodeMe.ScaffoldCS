@@ -1,4 +1,5 @@
 ﻿using CodeMe.ScaffoldCS;
+using CodeMe.ScaffoldCS.CSharp;
 using CodeMe.ScaffoldCS.Metadata;
 using CodeMe.ScaffoldCS.Metadata.CodeModel;
 using CodeMe.ScaffoldCS.Templates.Render;

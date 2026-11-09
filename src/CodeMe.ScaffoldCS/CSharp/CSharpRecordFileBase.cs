@@ -3,7 +3,7 @@ using CodeMe.ScaffoldCS.Templates;
 using CodeMe.ScaffoldCS.Templates.Render;
 using static CodeMe.ScaffoldCS.Templates.Render.SymbolsCS;
 
-namespace CodeMe.ScaffoldCS;
+namespace CodeMe.ScaffoldCS.CSharp;
 
 public abstract class CSharpRecordFileBase : ScaffoldFileBase<DtoModel>
 {

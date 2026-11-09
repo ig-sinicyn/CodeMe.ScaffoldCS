@@ -10,12 +10,12 @@ public static class ServiceCollectionExtensions
 {
     public static ModelSourcesBuilder AddModelSources(this IServiceCollection services)
     {
-        services.AddModelFileAccessor();
+        services.AddModelSourceServices();
 
         return new ModelSourcesBuilder(services);
     }
 
-    private static IServiceCollection AddModelFileAccessor(this IServiceCollection services)
+    private static IServiceCollection AddModelSourceServices(this IServiceCollection services)
     {
         services.AddOptions<ModelFileAccessorOptions>();
         services.TryAddSingleton<IModelFileAccessor, DefaultModelFileAccessor>();
@@ -87,14 +87,7 @@ public static class ServiceCollectionExtensions
         Action<CSharpModelProviderOptions>? configure = null)
     {
         var optionsBuilder = services.AddOptions<CSharpModelProviderOptions>();
-
-        var oldCount = services.Count;
-        services.TryAddSingleton<ICSharpModelProvider, CSharpModelProvider>();
-        if (services.Count > oldCount)
-        {
-            services.AddSingleton<IModelSource>(
-                provider => (IModelSource)provider.GetRequiredService<ICSharpModelProvider>());
-        }
+        services.AddModelSource<ICSharpModelProvider, CSharpModelProvider>();
 
         if (configure != null)
         {
@@ -109,6 +102,30 @@ public static class ServiceCollectionExtensions
         Action<CSharpModelProviderOptions> configure)
     {
         services.AddOptions<CSharpModelProviderOptions>().Configure(configure);
+
+        return services;
+    }
+
+    public static ModelSourcesBuilder AddModelSource<TInterface, TImplementation>(
+        this ModelSourcesBuilder modelBuilder)
+        where TInterface : class
+        where TImplementation : class, TInterface, IModelSource
+    {
+        modelBuilder.Services.AddModelSource<TInterface, TImplementation>();
+        return modelBuilder;
+    }
+
+    private static IServiceCollection AddModelSource<TInterface, TImplementation>(this IServiceCollection services)
+        where TInterface : class
+        where TImplementation : class, TInterface, IModelSource
+    {
+        var oldCount = services.Count;
+        services.TryAddSingleton<TInterface, TImplementation>();
+        if (services.Count > oldCount)
+        {
+            services.AddSingleton<IModelSource>(
+                provider => (IModelSource)provider.GetRequiredService<TInterface>());
+        }
 
         return services;
     }

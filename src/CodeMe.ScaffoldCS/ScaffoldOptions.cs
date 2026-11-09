@@ -10,7 +10,5 @@ public class ScaffoldOptions
 
     public bool AllowOverwrite { get; set; }
 
-    public string? EncodingName { get; set; }
-
     public ScaffoldRenderOptions Render { get; } = new();
 }

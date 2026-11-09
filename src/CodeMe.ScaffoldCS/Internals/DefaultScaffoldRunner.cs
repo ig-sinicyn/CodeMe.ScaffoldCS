@@ -1,16 +1,17 @@
 ﻿using System.Text;
+using CodeMe.ScaffoldCS.Internals;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace CodeMe.ScaffoldCS.Internals;
+namespace CodeMe.ScaffoldCS.V2;
 
-internal sealed partial class ScaffoldService(
-    IScaffoldFileAccessor fileAccessor,
+internal sealed partial class DefaultScaffoldRunner(
     IEnumerable<IScaffoldPart> parts,
+    IScaffoldFileAccessor fileAccessor,
     IOptionsMonitor<ScaffoldOptions> options,
-    ILogger<ScaffoldService> logger) : IScaffoldService
+    ILogger<DefaultScaffoldRunner> logger) : IScaffoldRunner
 {
-    public async ValueTask RenderAsync(CancellationToken cancellation = default)
+    public async Task RunAsync(CancellationToken cancellation = default)
     {
         var partsToRender = parts.ToList();
         if (partsToRender.Count == 0)
@@ -46,7 +47,7 @@ internal sealed partial class ScaffoldService(
 
     private async Task SaveContextAsync(ScaffoldContext context, CancellationToken cancellation)
     {
-        var encodingName = options.CurrentValue.EncodingName;
+        var encodingName = options.CurrentValue.Render.EncodingName;
         var defaultEncoding = encodingName == null
             ? Encoding.UTF8
             : Encoding.GetEncoding(encodingName);

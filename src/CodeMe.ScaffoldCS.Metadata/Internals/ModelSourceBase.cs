@@ -1,7 +1,7 @@
 ﻿namespace CodeMe.ScaffoldCS.Metadata.Internals;
 
 public abstract class ModelSourceBase<TState> : IModelSource
-    where TState : class
+    where TState : notnull
 {
     private readonly IModelSource[] _dependencies;
 

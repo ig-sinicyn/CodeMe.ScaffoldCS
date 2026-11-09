@@ -2,7 +2,7 @@
 using CodeMe.ScaffoldCS.Internals;
 using CodeMe.ScaffoldCS.Metadata.DependencyInjection;
 using CodeMe.ScaffoldCS.Metadata.Internals;
-using Microsoft.Extensions.Configuration;
+using CodeMe.ScaffoldCS.V2;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -10,47 +10,55 @@ namespace CodeMe.ScaffoldCS.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddScaffoldServices(
-        this IServiceCollection services,
-        IConfiguration configuration,
-        Action<ScaffoldOptions>? configure = null)
+    public static ScaffoldBuilder AddScaffold(this IServiceCollection services)
     {
-        var optionsBuilder = services.AddOptions<ScaffoldOptions>();
-        optionsBuilder.Bind(configuration);
-        if (configure != null)
-        {
-            optionsBuilder.Configure(configure);
-        }
+        services.AddScaffoldServices();
+
+        return new ScaffoldBuilder(services);
+    }
+    
+    internal static IServiceCollection AddScaffoldServices(this IServiceCollection services)
+    {
+        services.AddOptions<ScaffoldOptions>();
 
         services.AddModelSources();
         services.AddOptions<ModelFileAccessorOptions>().Bind(
             (ModelFileAccessorOptions opt, ScaffoldOptions dep) => opt.BasePath = dep.ModelBasePath);
 
         services.TryAddSingleton<IScaffoldFileAccessor, DefaultScaffoldFileAccessor>();
-        services.TryAddSingleton<IScaffoldService, ScaffoldService>();
-        services.AddHostedService<ModelLoaderBackgroundService>();
+        services.TryAddSingleton<IScaffoldModelLoader, DefaultScaffoldModelLoader>();
+        services.TryAddSingleton<IScaffoldRunner, DefaultScaffoldRunner>();
 
         return services;
     }
+    
+    public static ScaffoldBuilder ConfigureScaffoldServices(
+        this ScaffoldBuilder builder,
+        ScaffoldOptions options)
+    {
+        var optionsBuilder = builder.Services.AddOptions<ScaffoldOptions>();
+        optionsBuilder.Configure(
+            opt =>
+            {
+                opt.AllowOverwrite = options.AllowOverwrite;
+                opt.ModelBasePath = options.ModelBasePath;
+                opt.ModelPath = options.ModelPath;
+                opt.OutputPath = options.OutputPath;
+                opt.Render.EncodingName = options.Render.EncodingName;
+                opt.Render.CultureName = options.Render.CultureName;
+                opt.Render.NewLineFormat = options.Render.NewLineFormat;
+            });
 
-    public static ScaffoldBuilder AddScaffold(this IServiceCollection services) => new(services);
+        return builder;
+    }
 
     public static ScaffoldBuilder ConfigureScaffoldServices(
         this ScaffoldBuilder builder,
         Action<ScaffoldOptions> configure)
     {
-        builder.Services.ConfigureScaffoldServices(configure);
+        builder.Services.AddOptions<ScaffoldOptions>().Configure(configure);
 
         return builder;
-    }
-
-    private static IServiceCollection ConfigureScaffoldServices(
-        this IServiceCollection services,
-        Action<ScaffoldOptions> configure)
-    {
-        services.AddOptions<ScaffoldOptions>().Configure(configure);
-
-        return services;
     }
 
     public static ScaffoldBuilder AddScaffoldPart<TPart>(this ScaffoldBuilder builder) =>

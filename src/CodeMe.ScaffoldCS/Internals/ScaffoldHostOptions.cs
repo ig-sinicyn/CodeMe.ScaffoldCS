@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace CodeMe.ScaffoldCS.Hosting;
+namespace CodeMe.ScaffoldCS.Internals;
 
 public record ScaffoldHostOptions(
     string[]? Args = null,
