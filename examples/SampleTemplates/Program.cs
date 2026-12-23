@@ -1,7 +1,8 @@
-﻿using CodeMe.ScaffoldCS;
+﻿using CodeMe.Basics.CommandLine;
 using CodeMe.ScaffoldCS.DependencyInjection;
 using CodeMe.ScaffoldCS.Hosting;
 using CodeMe.ScaffoldCS.Metadata.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace SampleTemplates;
 
@@ -9,17 +10,37 @@ public static class Program
 {
     public static async Task Main(string[] args)
     {
-        var builder = ScaffoldApp.Create(args);
+        var rootCommand = new CommandBuilder()
+            .MapRoot(typeof(Program), nameof(RenderRequests))
+            .Build();
+        await rootCommand
+            .Parse(args)
+            .InvokeAsync();
+    }
 
-        var options = new ScaffoldOptions();
+    public static async Task RenderRequests(RenderArgs args)
+    {
+        var app = ScaffoldApp.Create();
 
-        builder.Services.AddModelSources()
-            .AddCSharpSource(options.ModelPath!);
+        app.Services.AddScaffoldSources()
+            .AddCSharpSource(args.InputFile);
 
-        builder.Services.AddScaffold()
+        app.Services
+            .AddSingleton(new RequestRenderOptions(args.InputFile))
+            .AddScaffold(
+                opt =>
+                {
+                    opt.OutputPath = args.OutputDirectory;
+                    opt.AllowOverwrite = args.AllowOverwrite;
+                })
             .AddScaffoldPart<CreateRequestFile>()
             .AddScaffoldPart<UpdateRequestFile>();
 
-        await builder.Build().RunAsync();
+        await app.Build().RunAsync();
     }
+
+    public record RenderArgs(
+        [CommandArgument] string InputFile,
+        [CommandArgument] string? OutputDirectory,
+        [CommandOption] bool AllowOverwrite = false);
 }

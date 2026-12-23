@@ -6,6 +6,9 @@ namespace CodeMe.ScaffoldCS.Hosting;
 
 public class ScaffoldApp : IHost
 {
+    public static ScaffoldAppBuilder Create() =>
+        Create(new HostApplicationBuilderSettings());
+
     public static ScaffoldAppBuilder Create(string[] args) =>
         Create(
             new HostApplicationBuilderSettings

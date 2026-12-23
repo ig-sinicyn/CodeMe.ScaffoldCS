@@ -4,9 +4,7 @@ public class ScaffoldOptions
 {
     public string? OutputPath { get; set; }
 
-    public string? ModelPath { get; set; }
-
-    public string? ModelBasePath { get; set; }
+    public string? InputModelPath { get; set; }
 
     public bool AllowOverwrite { get; set; }
 

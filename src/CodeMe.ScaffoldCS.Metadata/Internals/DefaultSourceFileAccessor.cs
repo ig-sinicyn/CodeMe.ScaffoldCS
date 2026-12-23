@@ -2,13 +2,13 @@
 
 namespace CodeMe.ScaffoldCS.Metadata.Internals;
 
-public class DefaultModelFileAccessor : IModelFileAccessor, IDisposable
+public class DefaultSourceFileAccessor : ISourceFileAccessor, IDisposable
 {
     private readonly IDisposable? _optionsSubscription;
 
     private string? _basePath;
 
-    public DefaultModelFileAccessor(IOptionsMonitor<ModelFileAccessorOptions> options)
+    public DefaultSourceFileAccessor(IOptionsMonitor<SourceFileAccessorOptions> options)
     {
         _basePath = PathHelper.ResolveBasePath(options.CurrentValue.BasePath);
         _optionsSubscription = options.OnChange(

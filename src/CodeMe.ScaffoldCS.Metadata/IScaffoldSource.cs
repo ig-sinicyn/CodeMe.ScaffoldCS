@@ -1,6 +1,6 @@
 ﻿namespace CodeMe.ScaffoldCS.Metadata;
 
-public interface IModelSource
+public interface IScaffoldSource
 {
     public ValueTask LoadAsync(CancellationToken cancellation = default);
 }

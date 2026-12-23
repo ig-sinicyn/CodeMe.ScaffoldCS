@@ -4,9 +4,9 @@
     "net10.0": {
       "CodeMe.Basics": {
         "type": "Direct",
-        "requested": "[0.0.3, )",
-        "resolved": "0.0.3",
-        "contentHash": "nNgoT45Ta8mefmm+6nh6jOVdqa2+FIirsCAYQZNsJEBGPSaenBnunh3ezhCZD1kaV+fvW+a5ybAWWlYiyem47Q=="
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "YX0WcrrHcW8I5nxZBDf7jpRPXeKXrn3h1xGE37f8sY1W+vHwvwlC8btVJRUp8cme1IsJqq34jGaEm91RLap7Cw=="
       }
     }
   }

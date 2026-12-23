@@ -2,7 +2,7 @@
   "profiles": {
     "SampleTemplates": {
       "commandName": "Project",
-      "commandLineArgs": "AllowOverwrite=true ModelPath=AccountInfo.cs ModelBasePath=..\\..\\..\\..\\examples\\SampleApps.Desired\\Accounts\\ OutputPath=..\\..\\..\\..\\examples\\SampleApps.Scaffolded\\Accounts\\"
+      "commandLineArgs": "..\\..\\..\\..\\examples\\SampleApps.Desired\\Accounts\\AccountInfo.cs ..\\..\\..\\..\\examples\\SampleApps.Scaffolded\\Accounts\\ --allow-overwrite"
     }
   }
 }

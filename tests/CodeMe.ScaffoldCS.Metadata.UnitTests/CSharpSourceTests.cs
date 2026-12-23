@@ -7,11 +7,11 @@ using static CodeMe.ScaffoldCS.Metadata.CodeModel.TypeInfo;
 namespace CodeMe.ScaffoldCS.Metadata.UnitTests;
 
 [Collection(nameof(CSharpMetadataCollection))]
-public sealed class CSharpModelProviderTests
+public sealed class CSharpSourceTests
 {
-    private readonly ICSharpModelProvider _modelProvider;
+    private readonly ICSharpSource _modelProvider;
 
-    public CSharpModelProviderTests(CSharpMetadataFixture fixture)
+    public CSharpSourceTests(CSharpMetadataFixture fixture)
     {
         _modelProvider = fixture.ModelProvider;
     }

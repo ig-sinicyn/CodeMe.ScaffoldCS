@@ -16,14 +16,17 @@ public static class ServiceCollectionExtensions
 
         return new ScaffoldBuilder(services);
     }
-    
+
+    public static ScaffoldBuilder AddScaffold(this IServiceCollection services, Action<ScaffoldOptions> configure) => 
+        services.AddScaffold().ConfigureScaffold(configure);
+
     internal static IServiceCollection AddScaffoldServices(this IServiceCollection services)
     {
         services.AddOptions<ScaffoldOptions>();
 
-        services.AddModelSources();
-        services.AddOptions<ModelFileAccessorOptions>().Bind(
-            (ModelFileAccessorOptions opt, ScaffoldOptions dep) => opt.BasePath = dep.ModelBasePath);
+        services.AddScaffoldSources();
+        services.AddOptions<SourceFileAccessorOptions>().Bind(
+            (SourceFileAccessorOptions opt, ScaffoldOptions dep) => opt.BasePath = dep.InputModelPath);
 
         services.TryAddSingleton<IScaffoldFileAccessor, DefaultScaffoldFileAccessor>();
         services.TryAddSingleton<IScaffoldModelLoader, DefaultScaffoldModelLoader>();
@@ -32,7 +35,7 @@ public static class ServiceCollectionExtensions
         return services;
     }
     
-    public static ScaffoldBuilder ConfigureScaffoldServices(
+    public static ScaffoldBuilder ConfigureScaffold(
         this ScaffoldBuilder builder,
         ScaffoldOptions options)
     {
@@ -41,8 +44,7 @@ public static class ServiceCollectionExtensions
             opt =>
             {
                 opt.AllowOverwrite = options.AllowOverwrite;
-                opt.ModelBasePath = options.ModelBasePath;
-                opt.ModelPath = options.ModelPath;
+                opt.InputModelPath = options.InputModelPath;
                 opt.OutputPath = options.OutputPath;
                 opt.Render.EncodingName = options.Render.EncodingName;
                 opt.Render.CultureName = options.Render.CultureName;
@@ -52,7 +54,7 @@ public static class ServiceCollectionExtensions
         return builder;
     }
 
-    public static ScaffoldBuilder ConfigureScaffoldServices(
+    public static ScaffoldBuilder ConfigureScaffold(
         this ScaffoldBuilder builder,
         Action<ScaffoldOptions> configure)
     {

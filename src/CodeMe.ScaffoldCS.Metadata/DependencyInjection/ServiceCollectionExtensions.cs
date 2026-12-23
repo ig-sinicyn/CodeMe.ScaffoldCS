@@ -8,54 +8,54 @@ namespace CodeMe.ScaffoldCS.Metadata.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {
-    public static ModelSourcesBuilder AddModelSources(this IServiceCollection services)
+    public static ScaffoldSourceBuilder AddScaffoldSources(this IServiceCollection services)
     {
-        services.AddModelSourceServices();
+        services.AddSourceServices();
 
-        return new ModelSourcesBuilder(services);
+        return new ScaffoldSourceBuilder(services);
     }
 
-    private static IServiceCollection AddModelSourceServices(this IServiceCollection services)
+    private static IServiceCollection AddSourceServices(this IServiceCollection services)
     {
-        services.AddOptions<ModelFileAccessorOptions>();
-        services.TryAddSingleton<IModelFileAccessor, DefaultModelFileAccessor>();
+        services.AddOptions<SourceFileAccessorOptions>();
+        services.TryAddSingleton<ISourceFileAccessor, DefaultSourceFileAccessor>();
 
         return services;
     }
 
-    public static ModelSourcesBuilder SetBasePath(this ModelSourcesBuilder modelBuilder, string? path)
+    public static ScaffoldSourceBuilder SetBasePath(this ScaffoldSourceBuilder sourceBuilder, string? path)
     {
-        modelBuilder.Services.AddOptions<ModelFileAccessorOptions>().Configure(opt => opt.BasePath = path);
-        return modelBuilder;
+        sourceBuilder.Services.AddOptions<SourceFileAccessorOptions>().Configure(opt => opt.BasePath = path);
+        return sourceBuilder;
     }
 
-    public static ModelSourcesBuilder AddCSharpSource(this ModelSourcesBuilder modelBuilder, string filename)
+    public static ScaffoldSourceBuilder AddCSharpSource(this ScaffoldSourceBuilder sourceBuilder, string filename)
     {
         ArgumentException.ThrowIfNullOrEmpty(filename);
 
-        modelBuilder.Services.AddCSharpModelProvider(opt => opt.SourceFileNames.Add(filename));
-        return modelBuilder;
+        sourceBuilder.Services.AddCSharpSourceProvider(opt => opt.SourceFileNames.Add(filename));
+        return sourceBuilder;
     }
 
-    public static ModelSourcesBuilder AddCSharpSource(
-        this ModelSourcesBuilder modelBuilder,
+    public static ScaffoldSourceBuilder AddCSharpSource(
+        this ScaffoldSourceBuilder sourceBuilder,
         string filename,
         string content)
     {
         ArgumentException.ThrowIfNullOrEmpty(filename);
         ArgumentException.ThrowIfNullOrEmpty(content);
 
-        modelBuilder.Services.AddCSharpModelProvider(opt => opt.SourceFiles.Add(filename, content));
-        return modelBuilder;
+        sourceBuilder.Services.AddCSharpSourceProvider(opt => opt.SourceFiles.Add(filename, content));
+        return sourceBuilder;
     }
 
-    public static ModelSourcesBuilder AddCSharpSources(
-        this ModelSourcesBuilder modelBuilder,
+    public static ScaffoldSourceBuilder AddCSharpSources(
+        this ScaffoldSourceBuilder sourceBuilder,
         IReadOnlyDictionary<string, string> sourceFiles)
     {
         ArgumentNullException.ThrowIfNull(sourceFiles);
 
-        modelBuilder.Services.AddCSharpModelProvider(
+        sourceBuilder.Services.AddCSharpSourceProvider(
             opt =>
             {
                 foreach (var (fileName, content) in sourceFiles)
@@ -63,31 +63,31 @@ public static class ServiceCollectionExtensions
                     opt.SourceFiles.Add(fileName, content);
                 }
             });
-        return modelBuilder;
+        return sourceBuilder;
     }
 
-    public static ModelSourcesBuilder AddCSharpReference(this ModelSourcesBuilder modelBuilder, Type assemblyType) =>
-        modelBuilder.AddCSharpReference(assemblyType.Assembly.Location);
+    public static ScaffoldSourceBuilder AddCSharpReference(this ScaffoldSourceBuilder sourceBuilder, Type assemblyType) =>
+        sourceBuilder.AddCSharpReference(assemblyType.Assembly.Location);
 
-    public static ModelSourcesBuilder AddCSharpReference(this ModelSourcesBuilder modelBuilder, Assembly assembly) =>
-        modelBuilder.AddCSharpReference(assembly.Location);
+    public static ScaffoldSourceBuilder AddCSharpReference(this ScaffoldSourceBuilder sourceBuilder, Assembly assembly) =>
+        sourceBuilder.AddCSharpReference(assembly.Location);
 
-    public static ModelSourcesBuilder AddCSharpReference(
-        this ModelSourcesBuilder modelBuilder,
+    public static ScaffoldSourceBuilder AddCSharpReference(
+        this ScaffoldSourceBuilder sourceBuilder,
         string assemblyPath)
     {
         ArgumentException.ThrowIfNullOrEmpty(assemblyPath);
 
-        modelBuilder.Services.ConfigureCSharpModelProvider(opt => opt.SourceReferences.Add(assemblyPath));
-        return modelBuilder;
+        sourceBuilder.Services.ConfigureCSharpSourceProvider(opt => opt.SourceReferences.Add(assemblyPath));
+        return sourceBuilder;
     }
 
-    private static IServiceCollection AddCSharpModelProvider(
+    private static IServiceCollection AddCSharpSourceProvider(
         this IServiceCollection services,
-        Action<CSharpModelProviderOptions>? configure = null)
+        Action<CSharpSourceProviderOptions>? configure = null)
     {
-        var optionsBuilder = services.AddOptions<CSharpModelProviderOptions>();
-        services.AddModelSource<ICSharpModelProvider, CSharpModelProvider>();
+        var optionsBuilder = services.AddOptions<CSharpSourceProviderOptions>();
+        services.AddScaffoldSource<ICSharpSource, CSharpSource>();
 
         if (configure != null)
         {
@@ -97,34 +97,34 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    private static IServiceCollection ConfigureCSharpModelProvider(
+    private static IServiceCollection ConfigureCSharpSourceProvider(
         this IServiceCollection services,
-        Action<CSharpModelProviderOptions> configure)
+        Action<CSharpSourceProviderOptions> configure)
     {
-        services.AddOptions<CSharpModelProviderOptions>().Configure(configure);
+        services.AddOptions<CSharpSourceProviderOptions>().Configure(configure);
 
         return services;
     }
 
-    public static ModelSourcesBuilder AddModelSource<TInterface, TImplementation>(
-        this ModelSourcesBuilder modelBuilder)
+    public static ScaffoldSourceBuilder AddScaffoldSource<TInterface, TImplementation>(
+        this ScaffoldSourceBuilder sourceBuilder)
         where TInterface : class
-        where TImplementation : class, TInterface, IModelSource
+        where TImplementation : class, TInterface, IScaffoldSource
     {
-        modelBuilder.Services.AddModelSource<TInterface, TImplementation>();
-        return modelBuilder;
+        sourceBuilder.Services.AddScaffoldSource<TInterface, TImplementation>();
+        return sourceBuilder;
     }
 
-    private static IServiceCollection AddModelSource<TInterface, TImplementation>(this IServiceCollection services)
+    private static IServiceCollection AddScaffoldSource<TInterface, TImplementation>(this IServiceCollection services)
         where TInterface : class
-        where TImplementation : class, TInterface, IModelSource
+        where TImplementation : class, TInterface, IScaffoldSource
     {
         var oldCount = services.Count;
         services.TryAddSingleton<TInterface, TImplementation>();
         if (services.Count > oldCount)
         {
-            services.AddSingleton<IModelSource>(
-                provider => (IModelSource)provider.GetRequiredService<TInterface>());
+            services.AddSingleton<IScaffoldSource>(
+                provider => (IScaffoldSource)provider.GetRequiredService<TInterface>());
         }
 
         return services;

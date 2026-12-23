@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CodeMe.Basics.CommandLine" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\CodeMe.ScaffoldCS\CodeMe.ScaffoldCS.csproj" />
   </ItemGroup>
 

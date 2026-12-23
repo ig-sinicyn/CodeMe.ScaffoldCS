@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 namespace CodeMe.ScaffoldCS.V2;
 
 internal sealed partial class DefaultScaffoldModelLoader(
-    IEnumerable<IModelSource> sources,
+    IEnumerable<IScaffoldSource> sources,
     ILogger<DefaultScaffoldModelLoader> logger) : IScaffoldModelLoader
 {
     public async Task LoadAsync(CancellationToken cancellation = default)

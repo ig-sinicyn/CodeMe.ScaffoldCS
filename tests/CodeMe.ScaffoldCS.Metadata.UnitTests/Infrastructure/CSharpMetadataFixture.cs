@@ -11,18 +11,18 @@ public sealed class CSharpMetadataFixture : IAsyncLifetime
     {
         var services = new ServiceCollection();
         services
-            .AddModelSources()
+            .AddScaffoldSources()
             .AddCSharpSource(WellKnownTestClasses.BasicDtos);
 
         _services = services.BuildServiceProvider();
-        ModelProvider = _services.GetRequiredService<ICSharpModelProvider>();
+        ModelProvider = _services.GetRequiredService<ICSharpSource>();
     }
 
-    public ICSharpModelProvider ModelProvider { get; }
+    public ICSharpSource ModelProvider { get; }
 
     public async ValueTask InitializeAsync()
     {
-        var sources = _services.GetServices<IModelSource>();
+        var sources = _services.GetServices<IScaffoldSource>();
         foreach (var modelSource in sources)
         {
             await modelSource.LoadAsync();
