@@ -1,5 +1,4 @@
-﻿using System.Collections.Immutable;
-using System.Xml;
+﻿using System.Xml;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 
@@ -19,7 +18,8 @@ internal static class SymbolExtensions
     {
         public string? GetDocumentationSummary() => GetSummaryFromXml(symbol.GetDocumentationCommentXml());
 
-        public MethodSummaryComment GetMethodDocumentationSummary() => GetMethodSummaryFromXml(symbol.GetDocumentationCommentXml());
+        public MethodSummaryComment GetMethodDocumentationSummary() =>
+            GetMethodSummaryFromXml(symbol.GetDocumentationCommentXml());
     }
 
     private static string? GetSummaryFromXml(string? documentationComment)

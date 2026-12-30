@@ -2,7 +2,7 @@
 
 namespace CodeMe.ScaffoldCS.Metadata;
 
-public interface ICSharpModelProvider
+public interface ICSharpSource
 {
     DtoModel GetDtoByType(string typeName);
 

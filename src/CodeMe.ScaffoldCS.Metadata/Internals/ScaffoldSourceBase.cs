@@ -1,13 +1,13 @@
 ﻿namespace CodeMe.ScaffoldCS.Metadata.Internals;
 
-public abstract class ModelSourceBase<TState> : IModelSource
-    where TState : class
+public abstract class ScaffoldSourceBase<TState> : IScaffoldSource
+    where TState : notnull
 {
-    private readonly IModelSource[] _dependencies;
+    private readonly IScaffoldSource[] _dependencies;
 
     private TState? _state;
 
-    protected ModelSourceBase(params IModelSource[] dependencies)
+    protected ScaffoldSourceBase(params IScaffoldSource[] dependencies)
     {
         _dependencies = dependencies;
     }

@@ -1,14 +1,14 @@
-﻿using CodeMe.ScaffoldCS.Metadata;
-using Microsoft.Extensions.Hosting;
+﻿using CodeMe.ScaffoldCS.Internals;
+using CodeMe.ScaffoldCS.Metadata;
 using Microsoft.Extensions.Logging;
 
-namespace CodeMe.ScaffoldCS.Internals;
+namespace CodeMe.ScaffoldCS.V2;
 
-internal sealed partial class ModelLoaderBackgroundService(
-    IEnumerable<IModelSource> sources,
-    ILogger<ModelLoaderBackgroundService> logger) : IHostedService
+internal sealed partial class DefaultScaffoldModelLoader(
+    IEnumerable<IScaffoldSource> sources,
+    ILogger<DefaultScaffoldModelLoader> logger) : IScaffoldModelLoader
 {
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task LoadAsync(CancellationToken cancellation = default)
     {
         var sourcesToLoad = sources.ToList();
         if (sourcesToLoad.Count == 0)
@@ -23,9 +23,9 @@ internal sealed partial class ModelLoaderBackgroundService(
         {
             try
             {
-                await modelSource.LoadAsync(cancellationToken);
+                await modelSource.LoadAsync(cancellation);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
             {
                 throw;
             }
@@ -38,8 +38,6 @@ internal sealed partial class ModelLoaderBackgroundService(
 
         LogModelLoadComplete(sourcesToLoad.Count);
     }
-
-    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     [LoggerMessage(
         LogLevel.Information,

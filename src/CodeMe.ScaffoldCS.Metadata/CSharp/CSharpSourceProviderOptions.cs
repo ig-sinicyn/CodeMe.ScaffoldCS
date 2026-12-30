@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 namespace CodeMe.ScaffoldCS.Metadata.CSharp;
 
-public class CSharpModelProviderOptions
+public class CSharpSourceProviderOptions
 {
     public LanguageVersion LanguageVersion { get; set; } = LanguageVersion.Preview;
 

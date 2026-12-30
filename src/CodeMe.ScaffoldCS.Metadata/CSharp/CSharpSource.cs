@@ -7,15 +7,15 @@ using Microsoft.Extensions.Options;
 
 namespace CodeMe.ScaffoldCS.Metadata.CSharp;
 
-public class CSharpModelProvider : ModelSourceBase<CSharpCompilation>, ICSharpModelProvider
+public class CSharpSource : ScaffoldSourceBase<CSharpCompilation>, ICSharpSource
 {
-    private readonly IModelFileAccessor _fileAccessor;
+    private readonly ISourceFileAccessor _fileAccessor;
 
-    private readonly IOptionsMonitor<CSharpModelProviderOptions> _options;
+    private readonly IOptionsMonitor<CSharpSourceProviderOptions> _options;
 
-    public CSharpModelProvider(
-        IModelFileAccessor fileAccessor,
-        IOptionsMonitor<CSharpModelProviderOptions> options)
+    public CSharpSource(
+        ISourceFileAccessor fileAccessor,
+        IOptionsMonitor<CSharpSourceProviderOptions> options)
     {
         _fileAccessor = fileAccessor;
         _options = options;

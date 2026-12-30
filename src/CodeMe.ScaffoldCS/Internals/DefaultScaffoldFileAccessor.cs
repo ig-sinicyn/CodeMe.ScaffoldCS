@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using CodeMe.ScaffoldCS.Metadata.Internals;
+using Microsoft.Extensions.Options;
 
 namespace CodeMe.ScaffoldCS.Internals;
 
@@ -10,21 +11,15 @@ public class DefaultScaffoldFileAccessor : IScaffoldFileAccessor, IDisposable
 
     public DefaultScaffoldFileAccessor(IOptionsMonitor<ScaffoldOptions> options)
     {
-        _basePath = options.CurrentValue.OutputPath == null
-            ? null
-            : Path.GetFullPath(options.CurrentValue.OutputPath);
+        _basePath = PathHelper.ResolveBasePath(options.CurrentValue.OutputPath);
         _optionsSubscription = options.OnChange(
             opt =>
             {
-                _basePath = opt.OutputPath == null
-                    ? null
-                    : Path.GetFullPath(opt.OutputPath);
+                _basePath = PathHelper.ResolveBasePath(opt.OutputPath);
             });
     }
 
     public void Dispose() => _optionsSubscription?.Dispose();
 
-    public string ResolveFullPath(string path) => _basePath == null
-        ? Path.GetFullPath(path)
-        : Path.Combine(_basePath, path);
+    public string ResolveFullPath(string path) => PathHelper.ResolveFullPath(_basePath, path);
 }

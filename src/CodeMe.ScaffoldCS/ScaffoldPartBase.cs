@@ -1,5 +1,4 @@
-﻿using CodeMe.ScaffoldCS.Templates;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeMe.ScaffoldCS;
 

@@ -1,4 +1,5 @@
 ﻿using CodeMe.ScaffoldCS;
+using CodeMe.ScaffoldCS.CSharp;
 using CodeMe.ScaffoldCS.Metadata;
 using CodeMe.ScaffoldCS.Metadata.CodeModel;
 using CodeMe.ScaffoldCS.Templates.Render;
@@ -6,12 +7,12 @@ using Microsoft.Extensions.Options;
 
 namespace SampleTemplates;
 
-public class CreateRequestFile(ICSharpModelProvider codeModelProvider, IOptions<ScaffoldOptions> options)
+public class CreateRequestFile(ICSharpSource codeModelProvider, RequestRenderOptions options)
     : CSharpRecordFileBase
 {
     protected override DtoModel CreateModel()
     {
-        var model = codeModelProvider.GetDtoByFile(options.Value.ModelPath!);
+        var model = codeModelProvider.GetDtoByFile(options.InputFile);
 
         var comment = model.Comment?.TrimEnd('.');
         comment = string.IsNullOrEmpty(comment)
